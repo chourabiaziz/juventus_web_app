@@ -1,0 +1,240 @@
+ 
+<style>
+
+.card-pro {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+}
+
+/* AVATAR */
+.avatar-upload-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+.avatar-preview-wrapper {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: auto;
+}
+
+.avatar-preview {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #111;
+}
+
+.avatar-placeholder {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #777;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.avatar-placeholder:hover {
+    background: #e2e8f0;
+}
+
+.avatar-placeholder i {
+    font-size: 32px;
+}
+
+/* SWITCH */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 26px;
+}
+
+.switch input {
+    display: none;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    background-color: #ccc;
+    border-radius: 34px;
+    top: 0; left: 0; right: 0; bottom: 0;
+    transition: .3s;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: .3s;
+}
+
+.switch input:checked + .slider {
+    background-color: #111;
+}
+
+.switch input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+</style>
+
+<div class="container py-4">
+
+{{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
+
+<div class="card-pro p-4">
+
+    <div class="row g-4">
+
+        <!-- LEFT -->
+        <div class="col-md-8">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    {{ form_row(form.nom) }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form_row(form.prenom) }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form_row(form.email) }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form_row(form.password) }}
+                </div>
+
+                <div class="col-md-6">
+                    {{ form_row(form.telephone) }}
+                </div>
+
+                <div class="col-12">
+                    {{ form_row(form.adresse) }}
+                </div>
+
+                <div class="col-12">
+                    {{ form_row(form.bio) }}
+                </div>
+
+                <!-- VERIFIED -->
+                <div class="col-12">
+                    <label class="form-label fw-bold">Compte vérifié</label>
+
+                    <label class="switch">
+                        {{ form_widget(form.isVerified) }}
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT IMAGE -->
+        <div class="col-md-4">
+
+            <div class="avatar-upload-card text-center">
+
+                <div class="avatar-preview-wrapper">
+
+                    {% if user is defined and user.image %}
+                        <img src="{{ asset('uploads/users/' ~ user.image) }}"
+                             id="preview"
+                             class="avatar-preview">
+                    {% else %}
+                        <img id="preview"
+                             class="avatar-preview d-none">
+                    {% endif %}
+
+                    <div class="avatar-placeholder"
+                         id="avatarPlaceholder"
+                         {% if user is defined and user.image %}style="display:none"{% endif %}>
+                        <i class="bi bi-person-circle"></i>
+                        <span class="small">Ajouter photo</span>
+                    </div>
+
+                </div>
+
+                {{ form_widget(form.imageFile, {
+                    'attr': {
+                        'style': 'display:none'
+                    }
+                }) }}
+
+                <button type="button" class="btn btn-outline-dark mt-3" id="uploadBtn">
+                    <i class="bi bi-upload"></i> Choisir image
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="text-end mt-4">
+        <button class="btn btn-dark px-4">
+            <i class="bi bi-check-lg"></i> Enregistrer
+        </button>
+    </div>
+
+</div>
+
+{{ form_end(form) }}
+
+</div>
+
+<!-- JS -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const input = document.querySelector('input[type="file"]');
+    const preview = document.getElementById('preview');
+    const btn = document.getElementById('uploadBtn');
+    const placeholder = document.getElementById('avatarPlaceholder');
+
+    if(!input) {
+        console.error("File input not found ❌");
+        return;
+    }
+
+    // CLICK
+    btn.onclick = () => input.click();
+    placeholder.onclick = () => input.click();
+
+    // PREVIEW
+    input.onchange = (e) => {
+        const file = e.target.files[0];
+
+        if(file){
+            const url = URL.createObjectURL(file);
+
+            preview.src = url;
+            preview.classList.remove('d-none');
+            placeholder.style.display = 'none';
+        }
+    };
+
+});
+</script>
+
+ 

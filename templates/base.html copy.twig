@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html>
+    <head>
+ <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juventus Inspired Tickets</title>
+  
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="16x16" href="https://www.juventus.com/images/image/upload/f_auto/dev/assets/icons/16x16">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://www.juventus.com/images/image/upload/f_auto/dev/assets/icons/32x32">
+  <link rel="icon" type="image/png" sizes="48x48" href="https://www.juventus.com/images/image/upload/f_auto/dev/assets/icons/48x48">
+  <link rel="icon" type="image/png" sizes="64x64" href="https://www.juventus.com/images/image/upload/f_auto/dev/assets/icons/64x64">
+  <link rel="icon" type="image/png" sizes="128x128" href="https://www.juventus.com/images/image/upload/f_auto/dev/assets/icons/128x128">
+  <link rel="preload" href="{{ asset('assets/fonts/JuventusFans/JuventusFans--light.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/fonts/JuventusFans/JuventusFans--regular.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/fonts/JuventusFans/JuventusFans--medium.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/fonts/JuventusFans/JuventusFans--bold.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('assets/fonts/JuventusFans/JuventusFans--boldstretched.woff2') }}" as="font" type="font/woff2" crossorigin>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    
+    <!-- MAIN CSS -->
+    <link rel="stylesheet" href="{{ asset('assets/css/styles.css') }}">
+  <meta name="users:usersapibaseurl" content="https://www.juventus.com" />
+  <meta name="users:userinfourl" content="/users/api/Account/userinfo" />
+  <meta name="users:refreshtokenurl" content="/users/api/OAuth/token" />
+  <meta name="users:threedsecurev2enabled" content="true" />
+  <meta name="users:purchaseauthenticateurl" content="/users/api/Purchase/authenticate" />
+  <meta name="users:purchaseinitiateurl" content="/users/api/Purchase/initiate" />
+  <meta name="users:purchasecatalogurl" content="/users/api/Catalog" />
+  <meta name="users:purchasecompletev2" content="/users/api/purchase/complete/threedsv2" />
+  <meta name="users:addresscreateurl" content="/users/api/Purchase/address/create" />
+  <meta name="users:completethreedsurl" content="/users/api/Purchase/complete/creditcard" />
+  <meta name="users:paymentformdomain" content="https://juventus.esuite-skins.com" />
+  <meta name="users:thankyoupage" content="/en/video/thank-you" />
+  <meta name="users:errorpage" content="/en/video/error" />
+  <meta name="users:mppbaseurl" content="https://live.mppglobal.com" />
+  <meta name="users:mppnotificationdomain" content="https://payments.mppglobal.com" />
+  <meta name="users:threedsformurl" content="https://skinsuat.mppglobal.com/juventus/3dsform.html" />
+  <meta name="users:vouchervalidateurl" content="/users/api/voucher" />
+  <meta name="users:loginredirecturi" content="https://www.juventus.com/users/api/Account/entrypoint" />
+  <meta name="users:forcelogincheck" content="true" />
+  <meta name="account:baseurl" content="https://account.juventus.com" />
+  <meta name="account:ssologinurl" content="/oauth/sso_authorization_code?client_id=dduj74jyt8mfvwbqf2st6w56yusc3g7z&amp;redirect_uri=https://www.juventus.com/users/api/Account/entrypoint" />
+  <meta name="entitlement:baseurl" content="https://www.juventus.com/entitlement/" />
+  <meta name="entitlement:softcheckurl" content="/api/softcheck/{videoid}/{videoslug}/{culture}" />
+  <meta name="entitlement:getRightsurl" content="/api/UserRights/get" />
+  <meta name="notifyme:upserteventurl" content="https://www.juventus.com/notifyme/api/frm/upsertEvent" />
+  <meta name="notifyme:getusersubscriptionurl" content="https://www.juventus.com/notifyme/api/datastorage/getUserSubscription" />
+
+          <meta name="liveBlogConfig" content="{&quot;assets&quot;:{&quot;presentedByLogo&quot;:&quot;https://www.juventus.com/images/image/upload/v1680592316/dev/assets/sponsors/EAS_PRIMARY_LOGO_BLK_SVG.svg&quot;,&quot;fallBackImage&quot;:&quot;https://www.juventus.com/images/image/upload/v1653568089/juventuscom-dev/assets/stadium.jpg&quot;,&quot;mvpSponsorLogoTop&quot;:&quot;-30px&quot;,&quot;mvpSponsorLogoTopMobile&quot;:&quot;-16px&quot;},&quot;vocabularyApiUrl&quot;:&quot;https://www.juventus.com/en/api/v1/vocabularies/liveblogging&quot;,&quot;imagesBaseUrl&quot;:&quot;https://www.juventus.com/images&quot;}" />
+
+      <meta name="siteconfig:optaapi" content="https://api.performfeeds.com/soccerdata/match/1beaeep63zsv71a04kk2qk29pw" />
+      <meta name="siteconfig:matchentitiesapi" content="api/v1/matcheslist/" />
+      <meta name="siteconfig:matchentityapi" content="api/v1/match/{matchid}" />
+      <meta name="siteconfig:teamslogoentitesapi" content="api/v1/logos/clubs/" />
+      <meta name="siteconfig:complogoentitiesapi" content="api/v1/logos/competitions/" />
+      <meta name="siteconfig:optaapicontestant" content="bqbbqm98ud8obe45ds9ohgyrd" />
+      <meta name="siteconfig:logoentitiestype" content="first-team-men" />
+      <meta name="siteconfig:clubslogoentitiesapi" content="api/v1/logos/clubs/" />
+      <meta name="siteconfig:entitiestype" content="team-first-team-men" />
+      <meta name="siteconfig:optaapilineups" content="https://api.performfeeds.com/soccerdata/match/1vmmaetzoxkgg1qf6pkpfmku0k/{optamatchid}" />
+      <meta name="siteconfig:headshotsentitiesapi" content="api/v1/headshots/team/" />
+      <meta name="siteconfig:sitelang" content="en" />
+      <meta name="siteconfig:akamaibaseurl" content="https://www.juventus.com/en/" />
+      <meta name="siteconfig:headshotsentitiestype" content="first-team-men" />
+      <meta name="siteconfig:standingslink" content="/en/teams/first-team-men/standings/" />
+      <meta name="siteconfig:optaapimatchpreview" content="https://api.performfeeds.com/soccerdata/matchpreview/1beaeep63zsv71a04kk2qk29pw/{optamatchid}?_rt=c&amp;_fmt=json" />
+      <meta name="siteconfig:slugsponsorsentitiesapi" content="api/v1/sponsors/slugs" />
+      <meta name="siteconfig:forgelibpathsponsorbyslug" content="_libraries/sponsors/" />
+      <meta name="siteconfig:matchentityliveapi" content="api/v1/matchlive/{optamatchid}" />
+
+  <title>Match and Season Tickets Juventus Club, Allianz Stadium and Museum</title>
+<meta content="The official Juventus online ticket office. Information, prices and tickets for matches, Museum &amp; Tour, VIP Hospitality, Juventus Travel." name="description"></meta>
+<meta content="Juventus.com" name="author"></meta>
+  <link href="https://www.juventus.com/en/tickets/" rel="canonical"></link>
+  <meta content="summary_large_image" name="twitter:card"></meta><meta content="The official Juventus online ticket office. Information, prices and tickets for matches, Museum &amp; Tour, VIP Hospitality, Juventus Travel." name="twitter:description"></meta><meta content="https://www.juventus.com/images/image/private/t_editorial_landscape_12_desktop/dev/lsr5h5fqsozzqico4vn3.jpg" name="twitter:image"></meta><meta content="Match and Season Tickets Juventus Club, Allianz Stadium and Museum" name="twitter:title"></meta><meta content="@juventusfce" name="twitter:creator"></meta><meta content="@juventusfce" name="twitter:site"></meta><meta content="app-id=123456789" name="apple-itunes-app"></meta>
+  <meta content="The official Juventus online ticket office. Information, prices and tickets for matches, Museum &amp; Tour, VIP Hospitality, Juventus Travel." property="og:description"></meta><meta content="website" property="og:type"></meta><meta content="171522852874952" property="fb:app_id"></meta><meta content="https://www.juventus.com/images/image/private/t_editorial_landscape_12_desktop/dev/lsr5h5fqsozzqico4vn3.jpg" property="twitter:image"></meta><meta content="Juventus.com" property="og:site_name"></meta><meta content="https://www.juventus.com/images/image/private/t_editorial_landscape_12_desktop/dev/lsr5h5fqsozzqico4vn3.jpg" property="og:image"></meta><meta content="https://www.juventus.com/en/tickets/" property="og:url"></meta><meta content="Match and Season Tickets Juventus Club, Allianz Stadium and Museum" property="og:title"></meta>
+
+<link href="{{asset('/assets/css/base.css')}}"    rel="preload" as="style" crossorigin type="text/css" /><link href="https://cdn.jsdelivr.net/gh/fancyapps/fancybox@3.5.7/dist/jquery.fancybox.min.css" rel="preload" as="style" crossorigin type="text/css" /><link href="{{asset('/assets/css/preset/static-page.css')}}" rel="preload" as="style" crossorigin type="text/css" /><link href="/en/assets/css/vendor/swiper/5.4.5/swiper.min.css?_t=24f21657c5465ed6e144fb4401350e07" rel="preload" as="style" crossorigin type="text/css" />
+<link href="{{asset('/assets/css/styles.css')}}" rel="preload" as="style" crossorigin type="text/css" />
+ 
+ 
+  <style>
+  @font-face {
+    font-family: 'JuventusFans';
+    src: url('/assets/fonts/JuventusFans/JuventusFans--light.woff2') format('woff2');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'JuventusFans';
+    src: url('/assets/fonts/JuventusFans/JuventusFans--regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'JuventusFans';
+    src: url('/assets/fonts/JuventusFans/JuventusFans--medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'JuventusFans';
+    src: url('/assets/fonts/JuventusFans/JuventusFans--bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'JuventusFans';
+    src: url('/assets/fonts/JuventusFans/JuventusFans--boldstretched.woff2') format('woff2');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+  </style>
+  
+    </head>
+    <body>
+    <style>
+    body {
+    font-family: 'JuventusFans', Arial, sans-serif;
+}
+
+h1, h2, h3 {
+    font-weight: 700;
+}
+
+.light-text {
+    font-weight: 300;
+}
+
+.medium-text {
+    font-weight: 500;
+}
+.fl { font-weight: 300; }
+.fr { font-weight: 400; }
+.fm { font-weight: 500; }
+.fb { font-weight: 700; }
+.fstretched { font-weight: 800; }
+
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <div class="mobile-drawer" id="drawer">
+    <button class="drawer-overlay " style="color: white;" id="drawerOverlay"  aria-label="Close navigation"></button>
+    <aside class="drawer-panel" aria-label="Mobile navigation">
+      <div class="drawer-head">
+        <button class="icon" id="drawerClose"  style="color: white;"aria-label="Close menu">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="drawer-title">
+        <img src="{{asset('juventus_logo_white.webp')}}" style="width:40px;" alt=" Juventus Logo">
+        
+        </div>
+        <div class="drawer-tools">
+          <button class="icon" aria-label="Search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l5 5"></path></svg>
+          </button>
+          <button class="icon" aria-label="Login">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c1.9-3.6 5-5 7.5-5s5.6 1.4 7.5 5"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="drawer-nav">
+        <div class="drawer-item open">
+          <button class="drawer-toggle">Tickets <span>›</span></button>
+          <div class="drawer-sub">
+            <a href="#standardtickets">Standard Tickets</a>
+            <a href="#viphospitality">VIP Hospitality</a>
+            <a href="#museumtour">Museum & Tour</a>
+            <a href="#parking">Parking</a>
+          </div>
+        </div>
+        <a class="drawer-link" href="#shop">Shop</a>
+        <div class="drawer-item">
+          <button class="drawer-toggle">Bianconeri <span>›</span></button>
+          <div class="drawer-sub">
+            <a href="#membership">Membership</a>
+            <a href="#officialfanclub">Official Fan Club</a>
+            <a href="#juventuscard">Juventus Card</a>
+          </div>
+        </div>
+        <a class="drawer-link" href="#video">Video</a>
+        <a class="drawer-link" href="#news">News</a>
+        <a class="drawer-link" href="#teams">Teams</a>
+        <a class="drawer-link" href="#club">Club</a>
+        <a class="drawer-link" href="#join">Join Us</a>
+        <a class="drawer-link" href="#halloffame">Hall of Fame</a>
+        <a class="drawer-link" href="#search-section">Search</a>
+      </nav>
+
+      <div class="drawer-footer">
+        <div class="drawer-social">
+          <a href="#" aria-label="Facebook"><span class="icon"><svg viewBox="0 0 24 24"><path d="M14 8h2.5V4.8c-.4-.1-1.7-.3-3.2-.3-3.2 0-5.3 2-5.3 5.6V13H5v3.6h3v5.9h3.7v-5.9h3.1l.5-3.6h-3.6v-2.5c0-1 .3-1.7 1.8-1.7z"/></svg></span></a>
+          <a href="#" aria-label="Instagram"><span class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"></rect><circle cx="12" cy="12" r="3.7"></circle><circle cx="17.3" cy="6.7" r="1"></circle></svg></span></a>
+          <a href="#" aria-label="YouTube"><span class="icon"><svg viewBox="0 0 24 24"><path d="M21 8.5s-.2-1.7-.8-2.4c-.8-.9-1.7-.9-2.1-1C15.2 4.8 12 4.8 12 4.8h0s-3.2 0-6.1.3c-.4.1-1.3.1-2.1 1C3.2 6.8 3 8.5 3 8.5S2.8 10.4 2.8 12v0c0 1.6.2 3.5.2 3.5s.2 1.7.8 2.4c.8.9 1.9.8 2.4.9 1.8.2 5.8.3 5.8.3s3.2 0 6.1-.3c.4-.1 1.3-.1 2.1-1 .6-.7.8-2.4.8-2.4s.2-1.9.2-3.5v0c0-1.6-.2-3.5-.2-3.5z"></path><path d="M10 15.2l5.2-3.2L10 8.8z" fill="currentColor" stroke="none"></path></svg></span></a>
+          <a href="#" aria-label="Twitter"><span class="icon"><svg viewBox="0 0 24 24"><path d="M22 5.9c-.7.3-1.5.6-2.3.7.8-.5 1.4-1.2 1.7-2.1-.8.5-1.7.8-2.6 1-1.5-1.5-3.9-1.6-5.5-.1-1 1-1.5 2.4-1.2 3.8-3.1-.2-6-1.7-8-4.1-1 1.7-.4 3.9 1.2 5-.6 0-1.2-.2-1.7-.5 0 1.8 1.2 3.4 3 3.8-.6.2-1.3.2-1.9.1.5 1.6 2 2.8 3.8 2.8-1.5 1.2-3.3 1.8-5.2 1.8H3c1.9 1.2 4.1 1.9 6.4 1.9 7.7 0 11.9-6.4 11.9-11.9v-.5c.8-.5 1.4-1.2 1.9-2z"></path></svg></span></a>
+        </div>
+        <div class="drawer-sponsors">
+          <span class="brand-word">Adidas</span>
+          <span class="brand-word">Jeep</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <header class="site-header" id="navbar">  
+
+    <div class="main-nav">
+      <div class="nav-left">
+        <button class="hamburger" id="drawerOpen" aria-label="Toggle navigation" aria-expanded="false">
+          <span class="icon" style="color: white;"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></span>
+        </button>
+      </div>
+
+      <div class="nav-center">
+        <nav class="main-links" aria-label="Primary navigation">
+          <a href="#standardtickets" class="active">Store</a>
+          <a href="#shop">Shop</a>
+          <a href="#bianconeri">Bianconeri</a>
+          <a href="#video">Video</a>
+        </nav>
+        <a class="logo-wrap" href="#top" aria-label="Juventus home">
+          <img  src="{{asset('juventus_logo_white.webp')}}" style="padding: 5px;height: 80px;" alt="">
+        </a>
+      </div>
+
+      <div class="nav-right">
+        
+        <div class="tools">
+          <button class="tool-btn" id="searchToggle" aria-label="Search">
+            <span class="icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l5 5"></path></svg></span>
+          </button>
+          <a class="tool-btn" href="/about" aria-label="Help">
+            <span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.8 2.8 0 1 1 4.8 2c-.8.8-1.8 1.4-1.8 2.8"></path><path d="M12 17h.01"></path></svg></span>
+          </a>
+          <a class="tool-btn" href="/login" aria-label="Login">
+            <span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.5 20c1.9-3.6 5-5 7.5-5s5.6 1.4 7.5 5"></path></svg></span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-bar" id="searchBar">
+      <form class="search-inner">
+        <input class="search-input" type="text" placeholder="Write here to start the search" />
+        <button class="btn-white" type="submit">Search</button>
+        <button class="btn-outline" type="button" id="searchClose">Close</button>
+      </form>
+    </div>
+  </header>
+
+
+
+
+
+
+
+
+
+  {% if app.user and (app.user.isVerified is null or app.user.isVerified == false) %}
+
+<div class="verify-banner">
+    
+    <div class="verify-content">
+        <span class="icon">
+            <i class="bi bi-envelope-exclamation"></i>
+        </span>
+
+        <span>
+            Your email is not verified.
+        </span>
+
+        <a href="{{ path('app_resend_verification') }}" class="btn-verify">
+            Verify Now
+        </a>
+    </div>
+
+</div>
+
+
+{% endif %}
+
+
+
+         {% block body %}
+         
+         
+         
+         {% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+         <script>
+    const drawer = document.getElementById('drawer');
+    const drawerOpen = document.getElementById('drawerOpen');
+    const drawerClose = document.getElementById('drawerClose');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const body = document.body;
+
+    function openDrawer() {
+      drawer.classList.add('is-open');
+      drawerOpen.setAttribute('aria-expanded', 'true');
+      body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove('is-open');
+      drawerOpen.setAttribute('aria-expanded', 'false');
+      body.style.overflow = '';
+    }
+
+    drawerOpen.addEventListener('click', openDrawer);
+    drawerClose.addEventListener('click', closeDrawer);
+    drawerOverlay.addEventListener('click', closeDrawer);
+
+    document.querySelectorAll('.drawer-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.parentElement.classList.toggle('open');
+      });
+    });
+
+    const searchBar = document.getElementById('searchBar');
+    const searchToggle = document.getElementById('searchToggle');
+    const searchClose = document.getElementById('searchClose');
+
+    searchToggle.addEventListener('click', () => searchBar.classList.toggle('is-open'));
+    searchClose.addEventListener('click', () => searchBar.classList.remove('is-open'));
+
+    const tabs = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.section-block');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const id = tab.dataset.tab;
+        tabs.forEach(t => t.classList.remove('active'));
+        sections.forEach(s => s.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(id).classList.add('active');
+      });
+    });
+  </script>
+  <script>
+    const navbar = document.getElementById("navbar");
+
+    window.addEventListener("scroll", () => {
+        if (window.scrollY > 50) {
+            navbar.classList.add("scrolled");
+        } else {
+            navbar.classList.remove("scrolled");
+        }
+    });
+</script>
+
+
+
+
+
+
+ 
+<script>
+let lastScroll = 0;
+const navbar = document.getElementById("navbar");
+
+window.addEventListener("scroll", () => {
+  const currentScroll = window.scrollY;
+
+  // Add blur + dark
+  if (currentScroll > 40) {
+    navbar.classList.add("scrolled");
+  } else {
+    navbar.classList.remove("scrolled");
+  }
+
+  // Hide on scroll down, show on scroll up
+  if (currentScroll > lastScroll && currentScroll > 120) {
+    navbar.style.transform = "translateY(-100%)";
+  } else {
+    navbar.style.transform = "translateY(0)";
+  }
+
+  lastScroll = currentScroll;
+});
+</script>
+
+<style>
+/* Smooth global motion */
+* {
+  transition: all 0.25s cubic-bezier(.2,.7,.2,1);
+}
+
+/* Buttons pop */
+.tool-btn:hover,
+.hamburger:hover {
+  transform: scale(1.08);
+}
+
+/* Logo animation */
+.logo-wrap img {
+  transition: transform 0.4s ease;
+}
+.logo-wrap:hover img {
+  transform: scale(1.1) rotate(-2deg);
+}
+
+/* Drawer links slide effect */
+.drawer-link,
+.drawer-toggle {
+  position: relative;
+  overflow: hidden;
+}
+
+.drawer-link::before,
+.drawer-toggle::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0%;
+  height: 2px;
+  background: white;
+  transition: width 0.3s ease;
+}
+
+.drawer-link:hover::before,
+.drawer-toggle:hover::before {
+  width: 100%;
+}
+
+/* Search input glow */
+.search-input:focus {
+  outline: none;
+  border-color: white;
+  box-shadow: 0 0 10px rgba(255,255,255,0.2);
+}
+
+/* Card hover premium */
+.ticket-card {
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.ticket-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+}
+</style>
+
+
+
+<!-- 🔥 JUVENTUS PREMIUM TOAST -->
+<div class="toast-container-custom">
+
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="toast-custom toast-{{ label }}">
+
+            <div class="toast-icon">
+                {% if label == 'success' %}
+                    <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                {% elseif label == 'error' %}
+                    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                {% elseif label == 'warning' %}
+                    <svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3z"/><path d="M12 9v4M12 17h.01"/></svg>
+                {% else %}
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+                {% endif %}
+            </div>
+
+            <div class="toast-content">
+                <div class="toast-title">
+                    {{ label|capitalize }}
+                </div>
+                <div class="toast-message">
+                    {{ message }}
+                </div>
+            </div>
+
+            <div class="toast-close">&times;</div>
+
+            <!-- progress bar -->
+            <div class="toast-progress"></div>
+        </div>
+    {% endfor %}
+{% endfor %}
+
+</div>
+
+<script>
+document.querySelectorAll('.toast-custom').forEach((toast, index) => {
+
+    // Delay for stacking effect
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, index * 200);
+
+    // AUTO REMOVE after 4s
+    setTimeout(() => {
+        toast.classList.add('hide');
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500); // match animation duration
+    }, 4000);
+
+    // MANUAL CLOSE
+    toast.querySelector('.toast-close').addEventListener('click', () => {
+        toast.classList.add('hide');
+
+        setTimeout(() => {
+            toast.remove();
+        }, 300);
+    });
+
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous"></script>
+    </body>
+</html>

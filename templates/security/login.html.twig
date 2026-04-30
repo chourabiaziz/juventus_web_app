@@ -1,0 +1,262 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+<div class="login-page">
+
+    <!-- LEFT SIDE -->
+    <div class="login-left">
+        <div class="overlay"></div>
+        <div class="content">
+            <img src="{{ asset('juventus_logo_white.webp') }}" class="logo">
+            <h1>Bon retour</h1>
+            <p>Accédez à votre espace Juventus premium</p>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="login-right">
+
+        <div class="login-card">
+
+            <h2><i class="bi bi-box-arrow-in-right"></i> Connexion</h2>
+
+            {% if error %}
+                <div class="alert-custom error">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            {% if app.user %}
+                <div class="alert-custom success">
+                    <i class="bi bi-check-circle"></i>
+                    Connecté en tant que {{ app.user.userIdentifier }}
+                    <a href="{{ logout_path() }}">Déconnexion</a>
+                </div>
+            {% endif %}
+
+            <form method="post">
+
+                <div class="input-group-custom">
+                    <i class="bi bi-envelope"></i>
+                    <input type="email" name="email" value="{{ last_username }}" placeholder="Email" required autofocus>
+                </div>
+
+                <div class="input-group-custom password-group">
+                    
+                    <input type="password" name="password" id="password" placeholder="Mot de passe" required>
+                    <span class="toggle-password" onclick="togglePassword()">
+                        <i class="bi bi-eye"></i>
+                    </span>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <div class="login-options">
+                    <label>
+                        <input type="checkbox" name="_remember_me">
+                        Se souvenir de moi
+                    </label>
+
+                    <a href="#" class="forgot">Mot de passe oublié ?</a>
+                </div>
+
+                <button class="btn-login">
+                    <i class="bi bi-arrow-right-circle"></i> Se connecter
+                </button>
+
+                <div class="register-link">
+                    Vous n’avez pas de compte ?
+                    <a href="{{ path('app_register') }}">Créer un compte</a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+/* GLOBAL */
+body {
+    margin: 0;
+    background: #0b0b0b;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+}
+
+/* LAYOUT */
+.login-page {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* LEFT */
+.login-left {
+    flex: 1;
+    background: url('https://scontent.ftun8-1.fna.fbcdn.net/v/t39.30808-6/645771176_1359569742867054_8669742614934382971_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=dd6889&_nc_ohc=UsigRsF1la4Q7kNvwEeGivl&_nc_oc=Adp-VNWKfMECnDd6S03lpaLyb6OfeluB7lS1U49RLewV4qG3D8Sgvhf1cukTvK_5kVI&_nc_zt=23&_nc_ht=scontent.ftun8-1.fna&_nc_gid=5YBFmi-Mc_rXDZ223mtiEQ&_nc_ss=7a3a8&oh=00_Af0lwuO6zovsByS_glmqoWmO0HT_QE4n5CMq6flbfTPIjw&oe=69DD8B32') center/cover;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.7), rgba(0,0,0,0.9));
+}
+
+.content {
+    position: relative;
+    text-align: center;
+    padding: 20px;
+}
+
+.logo {
+    width: 90px;
+}
+
+.content h1 {
+    margin-top: 20px;
+    font-size: 42px;
+    font-weight: 700;
+}
+
+/* RIGHT */
+.login-right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* CARD */
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    border-radius: 20px;
+    padding: 40px;
+
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(14px);
+
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+}
+
+/* INPUT */
+.input-group-custom {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.input-group-custom i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.6;
+}
+
+.input-group-custom input {
+    width: 100%;
+    padding: 14px 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: white;
+}
+
+.input-group-custom input:focus {
+    border-color: white;
+    box-shadow: 0 0 12px rgba(255,255,255,0.2);
+    outline: none;
+}
+
+/* BUTTON */
+.btn-login {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ffffff, #d1d5db);
+    color: black;
+    font-weight: 700;
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+}
+
+/* ALERT */
+.alert-custom.error {
+    background: rgba(255,0,0,0.1);
+    color: #ff4d4d;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+ @media(max-width: 900px) {
+
+    .login-left {
+        display: none  !important;
+    }
+
+    /* 🔥 IMPORTANT: use login-page instead of body */
+    .login-page {
+         flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    }
+    body{
+            background: url('iphone_login.jpg') center/cover;
+
+    }
+
+    /* overlay */
+    .login-page::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0,0,0,0.75), rgba(0,0,0,0.95));
+        z-index: 0;
+    }
+
+    /* content above */
+    .login-right {
+        position: relative;
+        background: transparent;
+        z-index: 1;
+    }
+
+    .login-card {
+        margin: 20px;
+        padding: 25px;
+        backdrop-filter: blur(18px);
+    }
+    
+}
+
+</style>
+
+<script>
+function togglePassword() {
+    const input = document.getElementById("password");
+    input.type = input.type === "password" ? "text" : "password";
+}
+</script>
+
+{% endblock %}

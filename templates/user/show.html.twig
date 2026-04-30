@@ -1,0 +1,263 @@
+{% extends 'baseadmin.html.twig' %}
+
+{% block title %}User Details{% endblock %}
+
+{% block page_title %}User Profile{% endblock %}
+{% block page_subtitle %}Detailed information about the user{% endblock %}
+
+{% block body %}
+<style>
+    /* ===== USER PROFILE ===== */
+
+.user-profile-card {
+    background: white;
+    padding: 20px 25px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.user-profile-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-avatar-lg {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: black;
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.user-profile-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* INFO LIST */
+.info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+.info-item span {
+    color: #888;
+    font-size: 14px;
+}
+
+.info-item strong {
+    font-weight: 500;
+}
+
+/* BUTTONS */
+.btn-pro {
+    background: black;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+}
+
+.btn-light-pro {
+    background: #f1f3f5;
+    padding: 8px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+}
+
+/* BADGES */
+.badge-soft {
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.badge-soft.success {
+    background: #e6f7ee;
+    color: #0f9d58;
+}
+
+.badge-soft.warning {
+    background: #fff4e5;
+    color: #ff9800;
+}
+
+.badge-soft.primary {
+    background: #e8f0fe;
+    color: #1a73e8;
+}
+
+/* TEXT */
+.text-muted-custom {
+    color: #888;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+
+    .user-profile-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+}
+</style>
+<div class="page-shell">
+
+    <!-- USER HEADER -->
+    <div class="user-profile-card">
+
+        <div class="user-profile-left">
+            <div class="user-avatar-lg">
+                {{ user.nom|slice(0,1)|upper }}{{ user.prenom|slice(0,1)|upper }}
+            </div>
+
+            <div>
+                <h4 class="mb-1">{{ user.nom }} {{ user.prenom }}</h4>
+                <p class="text-muted-custom mb-0">{{ user.email }}</p>
+            </div>
+        </div>
+
+        <div class="user-profile-actions">
+            <a href="{{ path('app_user_edit', {'id': user.id}) }}" class="btn-pro">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+
+            <a href="{{ path('app_user_index') }}" class="btn-light-pro">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+
+    </div>
+
+    <!-- GRID -->
+    <div class="row g-4 mt-2">
+
+        <!-- INFO CARD -->
+        <div class="col-lg-6">
+
+            <div class="card-pro">
+
+                <h5 class="mb-3">Personal Information</h5>
+
+                <div class="info-list">
+
+                    <div class="info-item">
+                        <span>ID</span>
+                        <strong>#{{ user.id }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Full Name</span>
+                        <strong>{{ user.nom }} {{ user.prenom }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Email</span>
+                        <strong>{{ user.email }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Phone</span>
+                        <strong>{{ user.telephone ?: 'Not provided' }}</strong>
+                    </div>
+
+                    <div class="info-item">
+                        <span>Address</span>
+                        <strong>{{ user.adresse ?: 'Not provided' }}</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ACCOUNT CARD -->
+        <div class="col-lg-6">
+
+            <div class="card-pro">
+
+                <h5 class="mb-3">Account Status</h5>
+
+                <div class="info-list">
+
+                    <div class="info-item">
+                        <span>Status</span>
+
+                        {% if user.isVerified %}
+                            <span class="badge-soft success">
+                                <i class="bi bi-check-circle"></i> Verified
+                            </span>
+                        {% else %}
+                            <span class="badge-soft warning">
+                                <i class="bi bi-exclamation-circle"></i> Not Verified
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="info-item">
+                        <span>Roles</span>
+                        <div>
+                            {% for role in user.roles %}
+                                <span class="badge-soft primary">
+                                    {{ role|replace({'ROLE_': ''}) }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- BIO -->
+        <div class="col-12">
+
+            <div class="card-pro">
+
+                <h5 class="mb-3">Biography</h5>
+
+                <p class="text-muted-custom">
+                    {{ user.bio ?: 'No bio available for this user.' }}
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- DELETE -->
+    <div class="mt-4 text-end">
+        {{ include('user/_delete_form.html.twig') }}
+    </div>
+
+</div>
+
+{% endblock %}

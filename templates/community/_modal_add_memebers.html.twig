@@ -1,0 +1,283 @@
+<div class="modal fade" id="addMemberModal">
+  <div class="modal-dialog modal-fullscreen-sm-down modal-lg modal-dialog-centered">
+    <div class="modal-content fb-modal">
+
+      <form method="POST" id="addMembersForm"
+            action="{{ path('app_community_add_member', {id: community.id}) }}">
+
+        <div class="modal-header border-0">
+          <h5 class="fw-bold">Ajouter des membres</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body p-2 p-md-3">
+
+          <!-- 🔍 SEARCH -->
+          <input type="text"
+                 id="userSearch"
+                 class="form-control mb-3 fb-search"
+                 placeholder="Rechercher un utilisateur...">
+
+          <!-- 👥 RESULTS -->
+          
+          <div id="userResults" class="fb-user-list"></div>
+<div id="userLoader" class="fb-user-list">
+    {% for i in 1..6 %}
+    <div class="fb-user-item skeleton">
+        <div class="fb-user-avatar skeleton-avatar"></div>
+        <div class="skeleton-text"></div>
+    </div>
+    {% endfor %}
+</div>
+          <!-- 📭 EMPTY -->
+          <div id="emptyState" class="text-center text-muted mt-3" style="display:none;">
+              Aucun utilisateur trouvé
+          </div>
+
+        </div>
+
+     <button class="btn btn-light" id="submitBtn">
+    <span id="btnText">Ajouter</span>
+    <span id="btnLoader" class="spinner-border spinner-border-sm ms-2" style="display:none;"></span>
+</button>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+<style>
+#submitBtn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.fb-modal {
+    background: #E8E8E8;
+    color: white;
+    border-radius: 20px;
+}
+
+.fb-search {
+    background: rgb(255, 255, 255);
+    border: none;
+    color: white;
+    border-radius: 12px;
+}
+.skeleton {
+    pointer-events: none;
+}
+.fb-chat-loading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+.skeleton-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #ccc;
+    animation: shimmer 1.5s infinite linear;
+}
+
+.skeleton-text {
+    height: 12px;
+    width: 120px;
+    border-radius: 6px;
+    background: #ccc;
+    animation: shimmer 1.5s infinite linear;
+}
+
+@keyframes shimmer {
+    0% { background-color: #e0e0e0; }
+    50% { background-color: #f5f5f5; }
+    100% { background-color: #e0e0e0; }
+}
+.fb-user-list {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.fb-user-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.fb-user-item:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+.fb-user-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#222,#555);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+</style>
+
+
+<script>
+let selectedUsers = new Set();
+
+const input = document.getElementById('userSearch');
+const results = document.getElementById('userResults');
+const empty = document.getElementById('emptyState');
+const count = document.getElementById('selectedCount');
+
+// 🔍 SEARCH AJAX (debounce)
+let timer;
+
+input.addEventListener('input', function () {
+
+    clearTimeout(timer);
+
+    timer = setTimeout(() => {
+        loadUsers(this.value);
+
+fetch(`/community/{{ community.id }}/search-users?q=${this.value}`)
+            .then(res => res.json())
+            .then(users => {
+
+                results.innerHTML = '';
+
+                if (users.length === 0) {
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                empty.style.display = 'none';
+
+                users.forEach(u => {
+
+                    const checked = selectedUsers.has(u.id) ? 'checked' : '';
+
+                    results.innerHTML += `
+                        <label class="fb-user-item">
+                            <input type="checkbox" value="${u.id}" ${checked}>
+
+                            <div class="fb-user-avatar">
+                                ${u.name.charAt(0)}
+                            </div>
+
+                            <div>${u.name}</div>
+                        </label>
+                    `;
+                });
+
+            });
+
+    }, 300);
+
+});
+
+const modal = document.getElementById('addMemberModal');
+
+modal.addEventListener('shown.bs.modal', () => {
+    loadUsers('');
+});
+
+const loader = document.getElementById('userLoader');
+
+function loadUsers(query = '') {
+
+    // 🔥 SHOW LOADER
+    loader.style.display = 'block';
+    results.style.display = 'none';
+    empty.style.display = 'none';
+
+    fetch(`/community/{{ community.id }}/search-users?q=${query}`)
+        .then(res => res.json())
+        .then(users => {
+
+            // 🔥 HIDE LOADER
+            loader.style.display = 'none';
+            results.style.display = 'block';
+
+            results.innerHTML = '';
+
+            if (users.length === 0) {
+                empty.style.display = 'block';
+                return;
+            }
+
+            users.forEach(u => {
+
+                const checked = selectedUsers.has(u.id) ? 'checked' : '';
+
+                results.innerHTML += `
+                    <label class="fb-user-item">
+                        <input type="checkbox" value="${u.id}" ${checked}>
+                        <div class="fb-user-avatar">${u.name.charAt(0)}</div>
+                        <div>${u.name}</div>
+                    </label>
+                `;
+            });
+        });
+}
+// ✅ SELECT USERS (FIX ICI 🔥)
+results.addEventListener('click', function(e) {
+
+    const item = e.target.closest('.fb-user-item');
+    if (!item) return;
+
+    const checkbox = item.querySelector('input');
+
+    // toggle checkbox si click sur la card
+    if (e.target !== checkbox) {
+        checkbox.checked = !checkbox.checked;
+    }
+
+    const id = parseInt(checkbox.value);
+
+    if (checkbox.checked) {
+        selectedUsers.add(id);
+    } else {
+        selectedUsers.delete(id);
+    }
+
+    // 🔥 UPDATE COUNT
+    count.innerText = selectedUsers.size + " sélectionné(s)";
+});
+// 📤 SUBMIT AJAX
+
+document.getElementById('addMembersForm').addEventListener('submit', function(e){
+
+    e.preventDefault();
+
+    const btn = document.getElementById('submitBtn');
+    const text = document.getElementById('btnText');
+    const loader = document.getElementById('btnLoader');
+
+    // 🔥 ACTIVER LOADER
+    btn.disabled = true;
+    loader.style.display = 'inline-block';
+    text.innerText = "Envoi...";
+
+    fetch(this.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ users: Array.from(selectedUsers) })
+    })
+    .then(res => res.json())
+    .then(() => {
+        location.reload();
+    })
+    .catch(() => {
+        // ❌ en cas erreur
+        btn.disabled = false;
+        loader.style.display = 'none';
+        text.innerText = "Ajouter";
+    });
+
+});
+</script>

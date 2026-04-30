@@ -1,0 +1,86 @@
+{% extends 'baseadmin.html.twig' %}
+
+{% block title %}Communautés{% endblock %}
+
+{% block body %}
+<div class="page-shell">
+
+    <!-- HEADER -->
+    <div class="page-header-block">
+        <div class="page-header-text">
+            <h2>Communautés</h2>
+            <p>Gérez toutes les communautés et discussions</p>
+        </div>
+
+        {% if is_granted('ROLE_ADMIN') %}
+        <div class="page-header-actions">
+            <a href="{{ path('app_community_new') }}" class="btn-pro">
+                <i class="bi bi-plus-lg"></i> Nouvelle communauté
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- FLASH -->
+    {% for message in app.flashes('success') %}
+        <div class="alert-pro success"><i class="bi bi-check-circle"></i>{{ message }}</div>
+    {% endfor %}
+
+    <!-- GRID -->
+    <div class="grid-auto">
+
+        {% for community in communities %}
+        <div class="card-pro">
+
+            <div class="card-pro-header">
+                <div>
+                    <h5 class="card-pro-title">{{ community.name }}</h5>
+                    <small class="text-muted-custom">
+                        {{ community.createdBy ? community.createdBy.nom ~ ' ' ~ community.createdBy.prenom : 'N/A' }}
+                    </small>
+                </div>
+
+                <!-- DROPDOWN -->
+                <div class="dropdown">
+                    <button class="icon-btn" data-bs-toggle="dropdown">
+                        <i class="bi bi-three-dots"></i>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ path('app_community_show', {id: community.id}) }}">Ouvrir</a></li>
+                        <li><a class="dropdown-item text-danger">Supprimer</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card-pro-body">
+                <div class="mini-stats">
+                    <div class="mini-stat">
+                        <small>Membres</small>
+                        <strong>{{ community.communityMembers|length }}</strong>
+                    </div>
+                    <div class="mini-stat">
+                        <small>Messages</small>
+                        <strong>{{ community.messages|length }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-pro-footer">
+                <a href="{{ path('app_community_show', {id: community.id}) }}" class="btn-pro w-100-custom">
+                    <i class="bi bi-chat-dots"></i> Ouvrir discussion
+                </a>
+            </div>
+
+        </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="bi bi-people"></i></div>
+                <h5>Aucune communauté</h5>
+                <p>Créez votre première communauté pour démarrer.</p>
+            </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+{% endblock %}

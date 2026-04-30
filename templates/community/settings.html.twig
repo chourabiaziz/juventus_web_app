@@ -1,0 +1,22 @@
+{% extends 'baseadmin.html.twig' %}
+
+{% block body %}
+
+<div class="container py-4">
+
+    <h2>⚙️ Configuration</h2>
+
+    <form method="POST">
+
+        <div class="mb-3">
+            <label>Nom communauté</label>
+            <input type="text" name="name" value="{{ community.name }}" class="form-control">
+        </div>
+
+        <button class="btn btn-success">Sauvegarder</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

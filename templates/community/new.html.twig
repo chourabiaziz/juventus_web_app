@@ -1,0 +1,54 @@
+{% extends 'baseadmin.html.twig' %}
+
+{% block title %}Nouvelle communauté{% endblock %}
+
+{% block body %}
+<div class="page-shell">
+
+    <!-- HEADER -->
+    <div class="page-header-block">
+        <div class="page-header-text">
+            <h2>Créer une communauté</h2>
+            <p>Organisez vos utilisateurs en groupes intelligents</p>
+        </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-card">
+
+        <form method="post">
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+                    <label class="form-label">Nom de la communauté</label>
+
+                    <div class="input-group-pro">
+                        <i class="bi bi-people input-icon"></i>
+                        <input type="text" name="name" class="input-pro" placeholder="Ex: Juventus Fans Club" required>
+                    </div>
+
+                    <small class="input-helper">Choisissez un nom clair et identifiable</small>
+                </div>
+
+            </div>
+
+            <!-- STICKY ACTION BAR -->
+            <div class="sticky-action-bar">
+
+                <a href="{{ path('app_community_index') }}" class="btn-pro-outline">
+                    <i class="bi bi-arrow-left"></i> Retour
+                </a>
+
+                <button class="btn-pro">
+                    <i class="bi bi-check-lg"></i> Créer la communauté
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

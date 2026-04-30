@@ -1,0 +1,243 @@
+{% extends 'baseadmin.html.twig' %}
+
+{% block title %}Users{% endblock %}
+
+{% block page_title %}Users Management{% endblock %}
+{% block page_subtitle %}Manage all platform users{% endblock %}
+
+{% block body %}
+
+<div class="page-shell">
+
+    <!-- HEADER ACTIONS -->
+    <div class="page-header-block">
+
+        <div class="page-header-text">
+            <h2>Users</h2>
+            <p>View, manage and control all users</p>
+        </div>
+
+        <div class="page-header-actions">
+            <a href="{{ path('app_user_new') }}" class="btn-pro">
+                <i class="bi bi-plus-lg"></i>
+                Add User
+            </a>
+        </div>
+
+    </div>
+
+    <!-- TABLE CARD -->
+    <div class="table-card">
+
+        <!-- HEADER -->
+        <div class="table-card-header">
+
+            <h5>All Users</h5>
+
+            <div class="table-tools">
+
+                <!-- SEARCH -->
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Search users...">
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-responsive-custom">
+
+            <table class="table-pro">
+
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Contact</th>
+                        <th>Roles</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for user in users %}
+                    <tr>
+
+                        <!-- USER INFO -->
+                        <td>
+                            <div class="table-user">
+                                <div class="table-user-avatar">
+                                    {{ user.nom|slice(0,1)|upper }}
+                                </div>
+                                <div class="table-user-meta">
+                                    <strong>{{ user.nom }} {{ user.prenom }}</strong>
+                                    <small>{{ user.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- CONTACT -->
+                        <td>
+                            <small class="text-muted-custom">
+                                {{ user.telephone ?: 'No phone' }}
+                            </small><br>
+                            <small class="text-muted-custom">
+                                {{ user.adresse ?: 'No address' }}
+                            </small>
+                        </td>
+
+                        <!-- ROLES -->
+                        <td>
+                            {% for role in user.roles %}
+                                <span class="badge-soft primary">
+                                    {{ role|replace({'ROLE_': ''}) }}
+                                </span>
+                            {% endfor %}
+                        </td>
+
+                        <!-- STATUS -->
+                        <td>
+                            {% if not user.isVerified %}
+    <button 
+        class="table-action-btn text-success btn-verify"
+        data-id="{{ user.id }}"
+        title="Accepter">
+        <i class="bi bi-check-lg"></i>
+    </button>
+{% endif %}
+                            {% if user.isVerified %}
+                                <span class="badge-soft success">
+                                    <i class="bi bi-check-circle"></i> Verified
+                                </span>
+                            {% else %}
+                                <span class="badge-soft warning">
+                                    <i class="bi bi-exclamation-circle"></i> Pending
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- ACTIONS -->
+                        <td class="text-end">
+                            <div class="table-actions">
+
+                                <a href="{{ path('app_user_show', {'id': user.id}) }}"
+                                   class="table-action-btn"
+                                   title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                <a href="{{ path('app_user_edit', {'id': user.id}) }}"
+                                   class="table-action-btn"
+                                   title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <a href="#"
+                                   class="table-action-btn text-danger"
+                                   title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                {% else %}
+                    <tr>
+                        <td colspan="5">
+
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <i class="bi bi-people"></i>
+                                </div>
+                                <h5>No users found</h5>
+                                <p>Create your first user to get started</p>
+
+                                <a href="{{ path('app_user_new') }}" class="btn-pro mt-3">
+                                    <i class="bi bi-plus-lg"></i>
+                                    Create User
+                                </a>
+                            </div>
+
+                        </td>
+                    </tr>
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+ <script>
+document.querySelectorAll('.btn-verify').forEach(btn => {
+
+    btn.addEventListener('click', function () {
+
+        let userId = this.dataset.id;
+        let button = this;
+
+        fetch(`/user/${userId}/verify`, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+
+            if (data.success) {
+
+                // 🔥 UPDATE UI (status)
+                let row = button.closest('tr');
+                let statusCell = row.children[3];
+
+                statusCell.innerHTML = `
+                    <span class="badge-soft success">
+                        <i class="bi bi-check-circle"></i> Verified
+                    </span>
+                `;
+
+                // remove button
+                button.remove();
+
+                showToast(data.message, 'success');
+
+            } else {
+                showToast(data.message, 'danger');
+            }
+
+        });
+
+    });
+
+});
+
+
+/* 🔥 TOAST FUNCTION */
+function showToast(message, type = 'success') {
+
+    let toast = document.createElement('div');
+
+    toast.className = `toast-pro ${type}`;
+    toast.innerText = message;
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, 100);
+
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+</script>
+ {% endblock %}

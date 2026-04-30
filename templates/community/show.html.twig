@@ -1,0 +1,469 @@
+{% extends 'baseadmin.html.twig' %}
+
+{% block title %}{{ community.name }}{% endblock %}
+
+{% block body %}
+
+ 
+
+<div class="fb-chat-page">
+
+    {% for message in app.flashes('success') %}
+        <div class="alert-pro success">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>
+                <strong>Succès</strong>
+                <p>{{ message }}</p>
+            </div>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('danger') %}
+        <div class="alert-pro danger">
+            <i class="bi bi-x-octagon-fill"></i>
+            <div>
+                <strong>Erreur</strong>
+                <p>{{ message }}</p>
+            </div>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('warning') %}
+        <div class="alert-pro warning">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div>
+                <strong>Attention</strong>
+                <p>{{ message }}</p>
+            </div>
+        </div>
+    {% endfor %}
+
+    <div class="fb-chat-shell">
+
+       <div class="fb-chat-topbar">
+
+    <div class="fb-chat-topbar-left">
+        <div class="fb-chat-avatar">
+            {{ community.name|first|upper }}
+            <span class="fb-chat-avatar-status"></span>
+        </div>
+
+        <div class="fb-chat-title-wrap">
+            <h3 class="fb-chat-main-title">{{ community.name }}</h3>
+
+            <div class="fb-chat-main-subtitle">
+                <i class="bi bi-broadcast-pin"></i>
+                <span>Discussion active de la communauté</span>
+            </div>
+
+            <div class="fb-chat-top-metrics">
+                <span class="fb-chat-mini-chip">
+                    <i class="bi bi-people-fill"></i>
+                    {{ community.communityMembers|length }} membre{{ community.communityMembers|length > 1 ? 's' : '' }}
+                </span>
+
+                <span class="fb-chat-mini-chip">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    Espace sécurisé
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔥 RIGHT ACTIONS -->
+    <div class="fb-chat-topbar-actions">
+
+        <a href="{{ path('app_community_settings', {id: community.id}) }}" class="fb-btn-icon">
+            <i class="bi bi-gear-fill"></i>
+        </a>
+
+        <button class="fb-btn-icon" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+            <i class="bi bi-person-plus-fill"></i>
+        </button>
+
+    </div>
+
+</div>
+
+        <div class="fb-chat-body" id="chatBox">
+
+            {% if community.messages|length > 0 %}
+                <div class="fb-chat-date-divider">
+                    <span>
+                        <i class="bi bi-clock-history"></i>
+                        Historique de la conversation
+                    </span>
+                </div>
+
+                {% for msg in community.messages|sort((a, b) => a.id <=> b.id) %}
+                    <div
+                        class="fb-chat-message-anchor"
+                        id="message-{{ msg.id }}"
+                        data-message-id="{{ msg.id }}"
+                        data-message-search="{{ (msg.sender.nom ~ ' ' ~ msg.sender.prenom ~ ' ' ~ (msg.content ?: '') ~ ' ' ~ (msg.file ?: ''))|lower }}"
+                    >
+                        <div class="fb-chat-message-row {% if app.user and msg.sender.id == app.user.id %}mine{% else %}other{% endif %}">
+                            {% if not (app.user and msg.sender.id == app.user.id) %}
+                                <div class="fb-chat-user-avatar">
+                                    {{ msg.sender.nom|first|upper }}
+                                </div>
+                            {% endif %}
+
+                            <div class="fb-chat-message-stack">
+                                <div class="fb-chat-meta">
+
+                                    <strong>{{ msg.sender.nom }} {{ msg.sender.prenom }}</strong>
+                                    <span>{{ msg.createdAt ? msg.createdAt|date('d/m/Y H:i') : '' }}</span>
+                                </div>
+
+                                <div class="fb-chat-message-bubble">
+                                    {% if msg.content %}
+                                        <div class="fb-chat-message-text">{{ msg.content }}</div>
+                                    {% endif %}
+
+                                    {% if msg.file %}
+                                        <div class="fb-chat-message-file">
+                                            {% if msg.type == 'image' %}
+                                                <div class="fb-chat-image-wrap">
+                                                    <img
+                                                        src="{{ asset('uploads/messages/' ~ msg.file) }}"
+                                                        alt="Image envoyée"
+                                                    >
+                                                </div>
+                                            {% elseif msg.type == 'audio' %}
+                                                <div class="fb-chat-audio-wrap">
+                                                    <audio controls>
+                                                        <source src="{{ asset('uploads/messages/' ~ msg.file) }}">
+                                                    </audio>
+                                                </div>
+                                            {% else %}
+                                                <a
+                                                    href="{{ asset('uploads/messages/' ~ msg.file) }}"
+                                                    target="_blank"
+                                                    class="fb-chat-doc-card"
+                                                >
+                                                    <div class="fb-chat-doc-icon">
+                                                        <i class="bi bi-file-earmark-richtext-fill"></i>
+                                                    </div>
+                                                    <div class="fb-chat-doc-meta">
+                                                        <strong>{{ msg.file }}</strong>
+                                                        <small>Ouvrir le document</small>
+                                                    </div>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                               
+
+                            
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="fb-chat-empty">
+                    <div class="fb-chat-empty-card">
+                        <div class="fb-chat-empty-icon">
+                            <i class="bi bi-chat-square-dots-fill"></i>
+                        </div>
+                        <h4>Aucun message pour le moment</h4>
+                        <p>
+                        Lancez la discussion avec un premier message, une image, un audio ou un document.
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <button type="button" class="fb-chat-scroll-bottom" id="scrollBottomFloatingBtn" title="Aller en bas">
+            <i class="bi bi-arrow-down"></i>
+        </button>
+
+        <div class="fb-chat-composer">
+            <form
+                method="post"
+                enctype="multipart/form-data"
+                action="{{ path('app_message_send_community', {id: community.id}) }}"
+                id="chatComposerForm"
+            >
+                <input
+                    type="file"
+                    name="file"
+                    id="chatFileInput"
+                    hidden
+                    accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"
+                >
+
+                <div class="fb-chat-preview-area" id="filePreviewArea">
+                    <div class="fb-chat-preview-card">
+                        <div class="fb-chat-preview-left">
+                            <div class="fb-chat-preview-icon" id="filePreviewIcon">
+                                <i class="bi bi-file-earmark-fill"></i>
+                            </div>
+
+                            <div class="fb-chat-preview-meta">
+                                <strong id="filePreviewName">Aucun fichier</strong>
+                                <small id="filePreviewInfo">Prêt à être envoyé</small>
+                            </div>
+                        </div>
+
+                        <button type="button" class="fb-chat-preview-remove" id="removeSelectedFileBtn" title="Retirer le fichier">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="fb-chat-input-row">
+                    <div class="fb-chat-side-actions">
+                        <button type="button" class="fb-chat-side-btn" id="openFileSelectorBtn" title="Joindre un fichier">
+                            <i class="bi bi-paperclip"></i>
+                        </button>
+
+                        <button type="button" class="fb-chat-side-btn" id="insertImageHintBtn" title="Image / média">
+                            <i class="bi bi-image-fill"></i>
+                        </button>
+                    </div>
+ 
+
+ 
+                    <div class="fb-chat-input-box">
+                        <div class="fb-chat-textarea-wrap">
+                            <textarea
+                                name="content"
+                                id="chatMessageInput"
+                                class="fb-chat-textarea"
+                                rows="1"
+                                placeholder="Écrire un message..."
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="fb-chat-send-btn" id="sendMessageBtn" title="Envoyer">
+                            <i class="bi bi-send-fill"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="fb-chat-bottom-meta">
+                    <div class="fb-chat-bottom-meta-left">
+                        <span class="fb-chat-helper">
+                            <i class="bi bi-info-circle-fill"></i>
+                            Texte, image, audio ou document
+                        </span>
+
+                        <span class="fb-chat-helper">
+                            <i class="bi bi-shield-check"></i>
+                            Envoi sécurisé
+                        </span>
+                    </div>
+
+                    <div class="fb-chat-bottom-meta-right">
+                        <span class="fb-chat-helper">
+                            <i class="bi bi-type"></i>
+                            <span id="messageCharCounter">0 caractère</span>
+                        </span>
+
+<span class="fb-chat-loading" id="sendingLoader" style="display:none;">
+                            <span class="spinner-border text-dark" role="status" aria-hidden="true"></span>
+                            Envoi...
+                        </span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+ 
+{% include 'community/_modal_add_memebers.html.twig' %}
+ 
+ 
+<script>
+    let lastId = {{ community.messages|length > 0 ? community.messages|last.id : 0 }};
+</script>
+
+<script>
+    let loadedMessages = new Set([
+        {% for msg in community.messages %}
+            {{ msg.id }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ]);
+</script>
+<script>
+
+// ===============================
+// 🔥 LOAD MESSAGES
+// ===============================
+function loadMessages() {
+    fetch(`/message/community/{{ community.id }}/latest?id=` + lastId)
+        .then(res => res.json())
+        .then(messages => {
+
+            messages.forEach(msg => {
+
+                if (!loadedMessages.has(msg.id)) {
+
+                    addMessageToUI(msg);
+
+                    loadedMessages.add(msg.id);
+                    lastId = msg.id;
+                }
+
+            });
+
+        })
+        .catch(() => console.log("Erreur load"));
+}
+
+// ===============================
+// 🔥 SEND MESSAGE
+// ===============================
+document.getElementById('chatComposerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const form = this;
+    const formData = new FormData(form);
+
+    const btn = document.getElementById('sendMessageBtn');
+    const loader = document.getElementById('sendingLoader');
+
+    loader.style.display = 'inline-flex';
+    btn.disabled = true;
+
+    fetch(form.action, {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        // 🔥 FORCE MINE TRUE (sécurité front)
+        data.mine = true;
+
+        addMessageToUI(data);
+
+        loadedMessages.add(data.id);
+        lastId = data.id;
+
+        form.reset();
+
+        document.getElementById('chatFileInput').value = '';
+        document.getElementById('filePreviewArea').style.display = 'none';
+
+    })
+    .catch(() => {
+        alert("Erreur envoi");
+    })
+    .finally(() => {
+        loader.style.display = 'none';
+        btn.disabled = false;
+    });
+});
+
+// ===============================
+// 🔥 ADD MESSAGE UI
+// ===============================
+function addMessageToUI(msg) {
+
+    const chat = document.getElementById('chatBox');
+
+    // 🔥 IMPORTANT FIX
+    const isMine = msg.mine === true ? 'mine' : 'other';
+
+    const div = document.createElement('div');
+    div.className = `fb-chat-message-row ${isMine}`;
+
+    // 🔥 avatar only if other
+    let avatar = '';
+    if (isMine === 'other') {
+        avatar = `<div class="fb-chat-user-avatar">${msg.user?.charAt(0) ?? '?'}</div>`;
+    }
+
+    div.innerHTML = `
+        ${avatar}
+        <div class="fb-chat-message-stack">
+            <div class="fb-chat-meta">
+                <strong>${msg.user ?? 'Utilisateur'}</strong>
+                <span>${msg.time ?? ''}</span>
+            </div>
+
+            <div class="fb-chat-message-bubble">
+                ${msg.content ? `<div class="fb-chat-message-text">${msg.content}</div>` : ''}
+            </div>
+        </div>
+    `;
+
+    const isNearBottom = chat.scrollTop + chat.clientHeight >= chat.scrollHeight - 100;
+
+    chat.appendChild(div);
+
+    if (isNearBottom) {
+        chat.scrollTop = chat.scrollHeight;
+    }
+}
+
+// ===============================
+// 🔥 FILE SELECT
+// ===============================
+document.getElementById('openFileSelectorBtn').onclick = () => {
+    document.getElementById('chatFileInput').click();
+};
+
+// ===============================
+// 🔥 FILE PREVIEW
+// ===============================
+document.getElementById('chatFileInput').addEventListener('change', function() {
+
+    const file = this.files[0];
+    if (!file) return;
+
+    document.getElementById('filePreviewName').innerText = file.name;
+    document.getElementById('filePreviewInfo').innerText = (file.size / 1024).toFixed(1) + ' KB';
+
+    document.getElementById('filePreviewArea').style.display = 'block';
+});
+
+// ===============================
+// 🔥 REMOVE FILE
+// ===============================
+document.getElementById('removeSelectedFileBtn').onclick = () => {
+    document.getElementById('chatFileInput').value = '';
+    document.getElementById('filePreviewArea').style.display = 'none';
+};
+
+// ===============================
+// 🔥 TEXTAREA AUTO RESIZE
+// ===============================
+const textarea = document.getElementById('chatMessageInput');
+
+textarea.addEventListener('input', () => {
+    textarea.style.height = 'auto';
+    textarea.style.height = textarea.scrollHeight + 'px';
+
+    document.getElementById('messageCharCounter').innerText =
+        textarea.value.length + " caractère";
+});
+
+// ===============================
+// 🔥 SCROLL BTN
+// ===============================
+document.getElementById('scrollBottomFloatingBtn').onclick = () => {
+    const chat = document.getElementById('chatBox');
+    chat.scrollTop = chat.scrollHeight;
+};
+
+// ===============================
+// 🔥 POLLING
+// ===============================
+let interval = setInterval(loadMessages, 2000);
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        clearInterval(interval);
+    } else {
+        interval = setInterval(loadMessages, 2000);
+    }
+});
+
+</script>
+ {% endblock %}

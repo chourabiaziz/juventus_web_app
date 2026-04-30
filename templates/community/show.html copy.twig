@@ -1,0 +1,760 @@
+{% extends 'baseadmin.html.twig' %}
+
+{% block title %}{{ community.name }}{% endblock %}
+
+{% block body %}
+
+ 
+
+<div class="fb-chat-page">
+
+    {% for message in app.flashes('success') %}
+        <div class="alert-pro success">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>
+                <strong>Succès</strong>
+                <p>{{ message }}</p>
+            </div>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('danger') %}
+        <div class="alert-pro danger">
+            <i class="bi bi-x-octagon-fill"></i>
+            <div>
+                <strong>Erreur</strong>
+                <p>{{ message }}</p>
+            </div>
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('warning') %}
+        <div class="alert-pro warning">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div>
+                <strong>Attention</strong>
+                <p>{{ message }}</p>
+            </div>
+        </div>
+    {% endfor %}
+
+    <div class="fb-chat-shell">
+
+        <div class="fb-chat-topbar">
+            <div class="fb-chat-topbar-left">
+                <div class="fb-chat-avatar">
+                    {{ community.name|first|upper }}
+                    <span class="fb-chat-avatar-status"></span>
+                </div>
+
+                <div class="fb-chat-title-wrap">
+                    <h3 class="fb-chat-main-title">{{ community.name }}</h3>
+
+                    <div class="fb-chat-main-subtitle">
+                        <i class="bi bi-broadcast-pin"></i>
+                        <span>Discussion active de la communauté</span>
+                    </div>
+
+                    <div class="fb-chat-top-metrics">
+                        <span class="fb-chat-mini-chip">
+                            <i class="bi bi-people-fill"></i>
+                            {{ community.communityMembers|length }} membre{{ community.communityMembers|length > 1 ? 's' : '' }}
+                        </span>
+
+                        <span class="fb-chat-mini-chip">
+                            <i class="bi bi-chat-left-text-fill"></i>
+                            {{ community.messages|length }} message{{ community.messages|length > 1 ? 's' : '' }}
+                        </span>
+
+                        <span class="fb-chat-mini-chip">
+                            <i class="bi bi-shield-lock-fill"></i>
+                            Espace sécurisé
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fb-chat-topbar-right">
+                <div class="fb-chat-search-wrap">
+                    <i class="bi bi-search"></i>
+                    <input
+                        type="text"
+                        id="messageSearchInput"
+                        class="fb-chat-search-input"
+                        placeholder="Rechercher dans la conversation..."
+                    >
+                </div>
+
+                <div class="fb-chat-toolbar-divider"></div>
+
+                <button type="button" class="fb-chat-dropdown-btn" id="toggleExpandChat" title="Agrandir / réduire">
+                    <i class="bi bi-arrows-angle-expand"></i>
+                </button>
+
+                <div class="dropdown">
+                    <button class="fb-chat-dropdown-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-three-dots"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <button type="button" class="dropdown-item" id="scrollToBottomBtnMenu">
+                                <i class="bi bi-arrow-down-circle me-2"></i>
+                                Aller en bas
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item" id="clearSearchBtn">
+                                <i class="bi bi-x-circle me-2"></i>
+                                Effacer la recherche
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item" id="focusComposerBtn">
+                                <i class="bi bi-cursor-text me-2"></i>
+                                Écrire un message
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="fb-chat-body" id="chatBox">
+
+            {% if community.messages|length > 0 %}
+                <div class="fb-chat-date-divider">
+                    <span>
+                        <i class="bi bi-clock-history"></i>
+                        Historique de la conversation
+                    </span>
+                </div>
+
+                {% for msg in community.messages|sort((a, b) => a.id <=> b.id) %}
+                    <div
+                        class="fb-chat-message-anchor"
+                        id="message-{{ msg.id }}"
+                        data-message-id="{{ msg.id }}"
+                        data-message-search="{{ (msg.sender.nom ~ ' ' ~ msg.sender.prenom ~ ' ' ~ (msg.content ?: '') ~ ' ' ~ (msg.file ?: ''))|lower }}"
+                    >
+                        <div class="fb-chat-message-row {% if app.user and msg.sender.id == app.user.id %}mine{% else %}other{% endif %}">
+                            {% if not (app.user and msg.sender.id == app.user.id) %}
+                                <div class="fb-chat-user-avatar">
+                                    {{ msg.sender.nom|first|upper }}
+                                </div>
+                            {% endif %}
+
+                            <div class="fb-chat-message-stack">
+                                <div class="fb-chat-meta">
+                                    <strong>{{ msg.sender.nom }} {{ msg.sender.prenom }}</strong>
+                                    <span>{{ msg.createdAt ? msg.createdAt|date('d/m/Y H:i') : '' }}</span>
+                                </div>
+
+                                <div class="fb-chat-message-bubble">
+                                    {% if msg.content %}
+                                        <div class="fb-chat-message-text">{{ msg.content }}</div>
+                                    {% endif %}
+
+                                    {% if msg.file %}
+                                        <div class="fb-chat-message-file">
+                                            {% if msg.type == 'image' %}
+                                                <div class="fb-chat-image-wrap">
+                                                    <img
+                                                        src="{{ asset('uploads/messages/' ~ msg.file) }}"
+                                                        alt="Image envoyée"
+                                                    >
+                                                </div>
+                                            {% elseif msg.type == 'audio' %}
+                                                <div class="fb-chat-audio-wrap">
+                                                    <audio controls>
+                                                        <source src="{{ asset('uploads/messages/' ~ msg.file) }}">
+                                                    </audio>
+                                                </div>
+                                            {% else %}
+                                                <a
+                                                    href="{{ asset('uploads/messages/' ~ msg.file) }}"
+                                                    target="_blank"
+                                                    class="fb-chat-doc-card"
+                                                >
+                                                    <div class="fb-chat-doc-icon">
+                                                        <i class="bi bi-file-earmark-richtext-fill"></i>
+                                                    </div>
+                                                    <div class="fb-chat-doc-meta">
+                                                        <strong>{{ msg.file }}</strong>
+                                                        <small>Ouvrir le document</small>
+                                                    </div>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="fb-chat-actions-row">
+                                    <a
+                                        href="{{ path('app_reaction_toggle', {message: msg.id, emoji: 'like'}) }}"
+                                        class="fb-react-btn like"
+                                        title="J'aime"
+                                    >
+                                        <i class="bi bi-hand-thumbs-up-fill"></i>
+                                    </a>
+
+                                    <a
+                                        href="{{ path('app_reaction_toggle', {message: msg.id, emoji: 'love'}) }}"
+                                        class="fb-react-btn love"
+                                        title="J'adore"
+                                    >
+                                        <i class="bi bi-heart-fill"></i>
+                                    </a>
+
+                                    <a
+                                        href="{{ path('app_reaction_toggle', {message: msg.id, emoji: 'laugh'}) }}"
+                                        class="fb-react-btn laugh"
+                                        title="Drôle"
+                                    >
+                                        <i class="bi bi-emoji-laughing-fill"></i>
+                                    </a>
+
+                                     <a
+                                        href="{{ path('app_reaction_toggle', {message: msg.id, emoji: 'football'}) }}"
+                                        class="fb-react-btn football"
+                                        title="Drôle"
+                                    >
+                                         <i class="bi bi-dribbble"></i>
+                                    </a>
+
+                                    <a
+                                        href="{{ path('app_reaction_toggle', {message: msg.id, emoji: 'fire'}) }}"
+                                        class="fb-react-btn fire"
+                                        title="Puissant"
+                                    >
+                                        <i class="bi bi-fire"></i>
+                                    </a>
+
+                                    {% if app.user and (msg.sender.id == app.user.id or is_granted('ROLE_ADMIN')) %}
+                                        <div class="fb-message-tools">
+                                            <div class="dropdown">
+                                                <button
+                                                    class="fb-message-tool-btn"
+                                                    type="button"
+                                                    data-bs-toggle="dropdown"
+                                                    aria-expanded="false"
+                                                    title="Plus d'actions"
+                                                >
+                                                    <i class="bi bi-three-dots"></i>
+                                                </button>
+
+                                                <ul class="dropdown-menu">
+                                                    <li>
+                                                        <button
+                                                            type="button"
+                                                            class="dropdown-item copy-message-btn"
+                                                            data-message-copy="{{ msg.content ?: msg.file ?: '' }}"
+                                                        >
+                                                            <i class="bi bi-clipboard me-2"></i>
+                                                            Copier
+                                                        </button>
+                                                    </li>
+
+                                                    <li>
+                                                        <button
+                                                            type="button"
+                                                            class="dropdown-item message-link-btn"
+                                                            data-message-target="message-{{ msg.id }}"
+                                                        >
+                                                            <i class="bi bi-link-45deg me-2"></i>
+                                                            Mettre en évidence
+                                                        </button>
+                                                    </li>
+
+                                                    <li><hr class="dropdown-divider"></li>
+
+                                                    <li>
+                                                        <button
+                                                            type="button"
+                                                            class="dropdown-item text-danger open-delete-modal-btn"
+                                                            data-delete-action="{{ path('app_message_delete', {id: msg.id}) }}"
+                                                            data-delete-author="{{ msg.sender.nom }} {{ msg.sender.prenom }}"
+                                                            data-delete-time="{{ msg.createdAt ? msg.createdAt|date('d/m/Y H:i') : '' }}"
+                                                        >
+                                                            <i class="bi bi-trash3-fill me-2"></i>
+                                                            Supprimer
+                                                        </button>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                {% if msg.reactions|length > 0 %}
+                                    <div class="fb-reactions-summary">
+                                        {% for reaction in msg.reactions %}
+                                            <span class="fb-reaction-chip">
+                                                {% if reaction.emoji == 'like' %}
+                                                    <i class="bi bi-hand-thumbs-up-fill"></i>
+                                                {% elseif reaction.emoji == 'love' %}
+                                                    <i class="bi bi-heart-fill"></i>
+                                                {% elseif reaction.emoji == 'laugh' %}
+                                                    <i class="bi bi-emoji-laughing-fill"></i>
+                                                    {% elseif reaction.emoji == 'football' %}
+                                                    <i class="bi bi-dribbble"></i>
+                                                {% elseif reaction.emoji == 'fire' %}
+                                                    <i class="bi bi-fire"></i>
+                                                {% else %}
+                                                    <i class="bi bi-star-fill"></i>
+                                                {% endif %}
+                                                <span>{{ reaction.user.nom }}</span>
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="fb-chat-empty">
+                    <div class="fb-chat-empty-card">
+                        <div class="fb-chat-empty-icon">
+                            <i class="bi bi-chat-square-dots-fill"></i>
+                        </div>
+                        <h4>Aucun message pour le moment</h4>
+                        <p>
+                        Lancez la discussion avec un premier message, une image, un audio ou un document.
+                        </p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <button type="button" class="fb-chat-scroll-bottom" id="scrollBottomFloatingBtn" title="Aller en bas">
+            <i class="bi bi-arrow-down"></i>
+        </button>
+
+        <div class="fb-chat-composer">
+            <form
+                method="post"
+                enctype="multipart/form-data"
+                action="{{ path('app_message_send_community', {id: community.id}) }}"
+                id="chatComposerForm"
+            >
+                <input
+                    type="file"
+                    name="file"
+                    id="chatFileInput"
+                    hidden
+                    accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"
+                >
+
+                <div class="fb-chat-preview-area" id="filePreviewArea">
+                    <div class="fb-chat-preview-card">
+                        <div class="fb-chat-preview-left">
+                            <div class="fb-chat-preview-icon" id="filePreviewIcon">
+                                <i class="bi bi-file-earmark-fill"></i>
+                            </div>
+
+                            <div class="fb-chat-preview-meta">
+                                <strong id="filePreviewName">Aucun fichier</strong>
+                                <small id="filePreviewInfo">Prêt à être envoyé</small>
+                            </div>
+                        </div>
+
+                        <button type="button" class="fb-chat-preview-remove" id="removeSelectedFileBtn" title="Retirer le fichier">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="fb-chat-input-row">
+                    <div class="fb-chat-side-actions">
+                        <button type="button" class="fb-chat-side-btn" id="openFileSelectorBtn" title="Joindre un fichier">
+                            <i class="bi bi-paperclip"></i>
+                        </button>
+
+                        <button type="button" class="fb-chat-side-btn" id="insertImageHintBtn" title="Image / média">
+                            <i class="bi bi-image-fill"></i>
+                        </button>
+                    </div>
+<button type="button" class="fb-chat-side-btn" id="emojiToggleBtn">
+    <i class="bi bi-emoji-smile-fill"></i>
+</button>
+
+<div id="emojiPicker" class="emoji-picker hidden">
+
+    <div class="emoji-header">
+        <i class="bi bi-emoji-smile"></i>
+        <span>Émojis</span>
+    </div>
+
+    <div class="emoji-body" id="emojiBody"></div>
+
+    <div class="emoji-footer">
+        <span data-group="faces">😀</span>
+        <span data-group="love">❤️</span>
+        <span data-group="hands">👍</span>
+        <span data-group="sports">⚽</span>
+    </div>
+
+</div>
+                    <div class="fb-chat-input-box">
+                        <div class="fb-chat-textarea-wrap">
+                            <textarea
+                                name="content"
+                                id="chatMessageInput"
+                                class="fb-chat-textarea"
+                                rows="1"
+                                placeholder="Écrire un message..."
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="fb-chat-send-btn" id="sendMessageBtn" title="Envoyer">
+                            <i class="bi bi-send-fill"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="fb-chat-bottom-meta">
+                    <div class="fb-chat-bottom-meta-left">
+                        <span class="fb-chat-helper">
+                            <i class="bi bi-info-circle-fill"></i>
+                            Texte, image, audio ou document
+                        </span>
+
+                        <span class="fb-chat-helper">
+                            <i class="bi bi-shield-check"></i>
+                            Envoi sécurisé
+                        </span>
+                    </div>
+
+                    <div class="fb-chat-bottom-meta-right">
+                        <span class="fb-chat-helper">
+                            <i class="bi bi-type"></i>
+                            <span id="messageCharCounter">0 caractère</span>
+                        </span>
+
+                        <span class="fb-chat-loading" id="sendingLoader">
+                            <span class="spinner-border text-dark" role="status" aria-hidden="true"></span>
+                            Envoi...
+                        </span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteMessageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Supprimer le message</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="alert-pro warning">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <div>
+                        <strong>Confirmation requise</strong>
+                        <p class="mb-0-custom">
+                            Cette action est irréversible.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-4-custom">
+                    <div class="list-pro">
+                        <div class="list-pro-item">
+                            <span class="text-soft">Auteur</span>
+                            <strong id="deleteModalAuthor">-</strong>
+                        </div>
+
+                        <div class="list-pro-item">
+                            <span class="text-soft">Date</span>
+                            <strong id="deleteModalDate">-</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-pro-outline" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg"></i>
+                    Annuler
+                </button>
+
+                <form method="post" id="deleteMessageForm">
+                    <button type="submit" class="btn-pro" style="background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);">
+                        <i class="bi bi-trash3-fill"></i>
+                        Supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+ <script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // ========================
+    // ELEMENTS
+    // ========================
+    const chatBox = document.getElementById('chatBox');
+    const form = document.getElementById('chatComposerForm');
+    const input = document.getElementById('chatMessageInput');
+    const sendBtn = document.getElementById('sendMessageBtn');
+    const loader = document.getElementById('sendingLoader');
+
+    const emojiBtn = document.getElementById('emojiToggleBtn');
+    const picker = document.getElementById('emojiPicker');
+
+    const communityId = {{ community.id }};
+    let lastMessageId = 0;
+
+    // ========================
+    // SCROLL
+    // ========================
+    function scrollBottom(){
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    scrollBottom();
+
+    // ========================
+    // AUTO RESIZE INPUT
+    // ========================
+    input.addEventListener('input', () => {
+        input.style.height = 'auto';
+        input.style.height = input.scrollHeight + 'px';
+    });
+
+    // ========================
+    // 🔥 EMOJI LIST (OPTIMIZED)
+    // ========================
+    const emojis = [
+        '😀','😁','😂','🤣','😃','😄','😅','😆',
+        '😉','😊','😎','😍','😘','😗','😙','😚',
+        '🙂','🤗','🤩','🤔','😐','😑','😶','🙄',
+        '😏','😣','😥','😮','🤐','😯','😪','😫',
+        '🥱','😴','😌','😛','😜','😝','🤤','😒',
+        '😓','😔','😕','🙃','🤑','😲','☹️','🙁',
+        '😖','😞','😟','😤','😢','😭','😦','😧',
+        '😨','😩','🤯','😬','😰','😱','🥵','🥶',
+        '😡','😠','🤬','😷','🤒','🤕','🤢','🤮',
+        '❤️','🧡','💛','💚','💙','💜','🖤','🤍',
+        '👍','👎','👏','🙌','🙏','💪','🔥','⚽'
+    ];
+
+    picker.innerHTML = emojis.map(e =>
+        `<span class="emoji-btn">${e}</span>`
+    ).join('');
+
+    // TOGGLE
+    emojiBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        picker.classList.toggle('hidden');
+    });
+
+    // INSERT EMOJI
+    picker.addEventListener('click', (e) => {
+        if(e.target.classList.contains('emoji-btn')){
+            input.value += e.target.textContent;
+            input.focus();
+        }
+    });
+
+    // CLOSE ON OUTSIDE CLICK
+    document.addEventListener('click', () => {
+        picker.classList.add('hidden');
+    });
+
+    // ========================
+    // SEND MESSAGE AJAX
+    // ========================
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(form);
+
+        sendBtn.disabled = true;
+        loader.classList.add('show');
+
+        try {
+            const res = await fetch(form.action, {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if(data.error) return alert(data.error);
+
+            addMessage(data);
+            lastMessageId = data.id;
+
+            form.reset();
+            input.style.height = 'auto';
+
+            scrollBottom();
+
+        } catch(e){
+            console.error(e);
+        }
+
+        sendBtn.disabled = false;
+        loader.classList.remove('show');
+    });
+
+    // ========================
+    // ADD MESSAGE (FULL DESIGN)
+    // ========================
+    function addMessage(data){
+
+        const html = `
+        <div class="fb-chat-message-anchor" id="message-${data.id}">
+            <div class="fb-chat-message-row mine">
+
+                <div class="fb-chat-message-stack">
+
+                    <div class="fb-chat-meta">
+                        <strong>${data.user}</strong>
+                        <span>${data.time}</span>
+                    </div>
+
+                    <div class="fb-chat-message-bubble">
+                        ${data.content || ''}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        `;
+
+        chatBox.insertAdjacentHTML('beforeend', html);
+    }
+
+    // ========================
+    // DELETE AJAX
+    // ========================
+    document.addEventListener('click', async (e) => {
+
+        const btn = e.target.closest('.delete-btn');
+        if(!btn) return;
+
+        if(!confirm("Supprimer ?")) return;
+
+        const id = btn.dataset.id;
+
+        await fetch(`/message/${id}/delete`, { method:'POST' });
+
+        document.getElementById('message-' + id)?.remove();
+    });
+
+    // ========================
+    // REALTIME (POLLING)
+    // ========================
+    async function fetchMessages(){
+
+        try{
+            const res = await fetch(`/message/communaity/${communityId}/latest`);
+            const messages = await res.json();
+
+            messages.forEach(m => {
+
+                if(m.id > lastMessageId){
+
+                    const align = m.mine ? 'mine' : 'other';
+
+                    const html = `
+                    <div class="fb-chat-message-anchor" id="message-${m.id}">
+                        <div class="fb-chat-message-row ${align}">
+                            <div class="fb-chat-message-stack">
+                                <div class="fb-chat-meta">
+                                    <strong>${m.user}</strong>
+                                    <span>${m.time}</span>
+                                </div>
+                                <div class="fb-chat-message-bubble">
+                                    ${m.content || ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+
+                    chatBox.insertAdjacentHTML('beforeend', html);
+                    lastMessageId = m.id;
+                    scrollBottom();
+                }
+
+            });
+
+        }catch(e){
+            console.error(e);
+        }
+    }
+
+    setInterval(fetchMessages, 2000);
+
+});
+function updateReactionsUI(messageId, reactions){
+
+    const container = document.getElementById('reactions-' + messageId);
+
+    if(!container) return;
+
+    container.innerHTML = '';
+
+    reactions.forEach(r => {
+
+        let icon = '';
+
+        switch(r.emoji){
+            case 'like': icon = 'bi-hand-thumbs-up-fill'; break;
+            case 'love': icon = 'bi-heart-fill'; break;
+            case 'laugh': icon = 'bi-emoji-laughing-fill'; break;
+            case 'football': icon = 'bi-dribbble'; break;
+            case 'fire': icon = 'bi-fire'; break;
+            default: icon = 'bi-star-fill';
+        }
+    
+        container.innerHTML += `
+            <span class="fb-reaction-chip">
+                <i class="bi ${icon}"></i>
+                <span>${r.user}</span>
+            </span>
+        `;
+    });
+}
+
+// ========================
+// REACTION AJAX
+// ========================
+document.addEventListener('click', async (e) => {
+
+    const btn = e.target.closest('.reaction-btn');
+    if(!btn) return;
+
+    const messageId = btn.dataset.id;
+    const emoji = btn.dataset.emoji;
+
+    try {
+        const res = await fetch(`/reaction/toggle/${messageId}/${emoji}`, {
+            method: 'POST'
+        });
+
+        const data = await res.json();
+
+        if(!data.success) return;
+
+        updateReactionsUI(messageId, data.reactions);
+
+    } catch(err){
+        console.error(err);
+    }
+
+});
+</script>
+
+
+ {% endblock %}

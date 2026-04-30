@@ -3,18 +3,89 @@
 {% block title %}Hello HomeController!{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/Users/Administrator/Desktop/Juventus-web-app/juventus_web_app/src/Controller/HomeController.php</code></li>
-        <li>Your template at <code>C:/Users/Administrator/Desktop/Juventus-web-app/juventus_web_app/templates/home/index.html.twig</code></li>
-    </ul>
-</div>
+  <div class="tabs" aria-label="Ticket sections">
+    <div class="tabs-inner">
+      <button class="tab-btn active" data-tab="standardtickets">Standard Tickets</button>
+      <button class="tab-btn" data-tab="viphospitality">VIP Hospitality</button>
+      <button class="tab-btn" data-tab="museumtour">Museum & Tour</button>
+      <button class="tab-btn" data-tab="parking">Parking</button>
+    </div>
+  </div>
+
+
+
+    <section class="section-block active" id="standardtickets">
+    <div class="feature">
+      <div class="feature-media">
+        <img src="https://www.juventus.com/images/image/private/t_portrait_showcase_mobile/f_auto/dev/ccqumpohhr2mfhdubady.jpg" alt="Standard tickets" />
+      </div>
+      <div class="feature-content">
+        <div class="feature-copy">
+          <div class="eyebrow">Ticket Office</div>
+          <h2>Standard Tickets</h2>
+          <p>Discover official match access in a layout inspired by the Juventus tickets page, with the same bold typography, black-and-white structure, sponsor block, search tools, hero header and ticket showcase rhythm.</p>
+          <div class="actions">
+            <a class="btn-outline" href="#cards-standard">Discover More</a>
+            <button class="btn-white" type="button">Coming Soon</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards-section" id="cards-standard">
+      <div class="cards-head">
+        <h3>Ticket Categories</h3>
+        <div class="carousel-controls">
+          <button class="circle-btn" type="button" aria-label="Previous">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span>
+          </button>
+          <button class="circle-btn" type="button" aria-label="Next">
+            <span class="icon"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <article class="ticket-card">
+          <div class="ticket-thumb"><img src="https://www.juventus.com/images/image/private/t_showcase_card_small/f_auto/v1721215644/dev/yjq7nl1xkdavj5sfxmhk.jpg" alt="First Team Men" /></div>
+          <div class="ticket-body">
+            <h4 class="ticket-title">First Team Men</h4>
+            <p class="ticket-text">Access official matchday experiences with a rigid, premium presentation style.</p>
+            <a class="btn-outline" href="#">Open</a>
+          </div>
+        </article>
+
+        <article class="ticket-card">
+          <div class="ticket-thumb"><img src="https://images.unsplash.com/photo-1511886929837-354d827aae26?q=80&w=1200&auto=format&fit=crop" alt="Women" /></div>
+          <div class="ticket-body">
+            <h4 class="ticket-title">Women</h4>
+            <p class="ticket-text">Keep the same strong Juventus typography, spacing and monochrome visual hierarchy.</p>
+            <a class="btn-outline" href="#">Open</a>
+          </div>
+        </article>
+
+        <article class="ticket-card">
+          <div class="ticket-thumb"><img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=1200&auto=format&fit=crop" alt="Next Gen" /></div>
+          <div class="ticket-body">
+            <h4 class="ticket-title">Next Gen</h4>
+            <p class="ticket-text">Responsive layout rebuilt for all phone sizes without breaking the official aesthetic.</p>
+            <a class="btn-outline" href="#">Open</a>
+          </div>
+        </article>
+
+        <article class="ticket-card">
+          <div class="ticket-thumb"><img src="https://images.unsplash.com/photo-1547347298-4074fc3086f0?q=80&w=1200&auto=format&fit=crop" alt="Premium Pass" /></div>
+          <div class="ticket-body">
+            <h4 class="ticket-title">Premium Pass</h4>
+            <p class="ticket-text">Sharp cards, restrained hover effects and the same uppercase brand attitude.</p>
+            <a class="btn-outline" href="#">Open</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
 {% endblock %}

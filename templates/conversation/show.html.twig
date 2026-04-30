@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Conversation{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 p-4">
+            <h3 class="mb-0">Conversation privée</h3>
+            <div class="text-muted mt-2">
+                Participants :
+                {% for p in conversation.participants %}
+                    <span class="badge bg-dark">{{ p.nom }} {{ p.prenom }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card-body p-4" style="max-height: 550px; overflow-y: auto;">
+            {% for msg in conversation.messages|sort((a, b) => a.id <=> b.id) %}
+                <div class="mb-4 p-3 rounded-4 {% if app.user and msg.sender.id == app.user.id %}bg-primary text-white ms-auto{% else %}bg-light{% endif %}" style="max-width: 80%;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong>{{ msg.sender.nom }} {{ msg.sender.prenom }}</strong>
+                        <small>{{ msg.createdAt ? msg.createdAt|date('d/m/Y H:i') : '' }}</small>
+                    </div>
+
+                    {% if msg.content %}
+                        <div class="mb-2">{{ msg.content }}</div>
+                    {% endif %}
+
+                    {% if msg.type == 'image' and msg.file %}
+                        <img src="{{ asset('uploads/' ~ msg.file) }}" class="img-fluid rounded-3 mb-2" style="max-height: 250px;">
+                    {% elseif msg.type == 'audio' and msg.file %}
+                        <audio controls class="w-100 mb-2">
+                            <source src="{{ asset('uploads/' ~ msg.file) }}">
+                        </audio>
+                    {% elseif msg.file %}
+                        <a href="{{ asset('uploads/' ~ msg.file) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                            Télécharger fichier
+                        </a>
+                    {% endif %}
+
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <a href="{{ path('app_reaction_toggle', {message: msg.id, emoji: '👍'}) }}" class="btn btn-sm btn-light">👍</a>
+                        <a href="{{ path('app_reaction_toggle', {message: msg.id, emoji: '❤️'}) }}" class="btn btn-sm btn-light">❤️</a>
+                        <a href="{{ path('app_reaction_toggle', {message: msg.id, emoji: '😂'}) }}" class="btn btn-sm btn-light">😂</a>
+                        <a href="{{ path('app_reaction_toggle', {message: msg.id, emoji: '🔥'}) }}" class="btn btn-sm btn-light">🔥</a>
+
+                        {% if app.user and (msg.sender.id == app.user.id or is_granted('ROLE_ADMIN')) %}
+                            <form method="post" action="{{ path('app_message_delete', {id: msg.id}) }}">
+                                <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                            </form>
+                        {% endif %}
+                    </div>
+
+                    {% if msg.reactions|length > 0 %}
+                        <div class="mt-2">
+                            {% for reaction in msg.reactions %}
+                                <span class="badge bg-secondary">{{ reaction.emoji }} {{ reaction.user.nom }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">Aucun message pour le moment.</div>
+            {% endfor %}
+        </div>
+
+        <div class="card-footer bg-white border-0 p-4">
+            <form method="post" enctype="multipart/form-data" action="{{ path('app_message_send_conversation', {id: conversation.id}) }}">
+                <div class="mb-3">
+                    <textarea name="content" class="form-control" rows="3" placeholder="Écrire un message privé..."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <input type="file" name="file" class="form-control" accept="image/*,audio/*,.pdf,.doc,.docx">
+                </div>
+
+                <button class="btn btn-primary">Envoyer</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
